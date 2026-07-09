@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Simple Calculator</title>
+  <style>
+    :root { --bg:#f6f8fa; --card:#ffffff; --accent:#0366d6; --muted:#586069; }
+    html,body { height:100%; margin:0; font-family:system-ui,-apple-system,Segoe UI,Roboto,"Helvetica Neue",Arial; background:var(--bg); color:#0b1a2b; }
+    .wrap { min-height:100%; display:flex; align-items:center; justify-content:center; padding:2rem; }
+    .card { background:var(--card); border-radius:12px; box-shadow:0 8px 24px rgba(11,26,43,0.08); width:100%; max-width:420px; padding:1.25rem; }
+    h1 { margin:0 0 0.5rem 0; font-size:1.25rem; }
+    .desc { margin:0 0 1rem 0; color:var(--muted); font-size:0.95rem; }
+    .row { display:flex; gap:0.5rem; margin-bottom:0.75rem; }
+    input[type="number"] { flex:1; padding:0.6rem 0.75rem; border-radius:8px; border:1px solid #e6eef8; font-size:1rem; }
+    .ops { display:flex; gap:0.5rem; flex-wrap:wrap; }
+    button.op { flex:1 1 48%; padding:0.6rem; border-radius:8px; border:1px solid #e6eef8; background:white; font-weight:600; color:#0b1a2b; cursor:pointer; }
+    button.op.primary { background:var(--accent); color:white; border-color:var(--accent); }
+    .result { margin-top:1rem; padding:0.75rem; border-radius:8px; background:#f1f7ff; border:1px solid #dbeeff; font-weight:600; text-align:center; }
+    .help { margin-top:0.5rem; font-size:0.85rem; color:var(--muted); text-align:center; }
+    @media (max-width:420px){ .ops button.op{ flex-basis:100%; } }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <main class="card" role="main">
+      <h1>Simple Calculator</h1>
+      <p class="desc">Enter two numbers and choose an operation.</p>
+
+      <div class="row">
+        <label for="a" class="sr-only">First number</label>
+        <input id="a" type="number" step="any" placeholder="First number" aria-label="First number" />
+      </div>
+
+      <div class="row">
+        <label for="b" class="sr-only">Second number</label>
+        <input id="b" type="number" step="any" placeholder="Second number" aria-label="Second number" />
+      </div>
+
+      <div class="ops" role="group" aria-label="Operations">
+        <button class="op primary" data-op="add">Add (+)</button>
+        <button class="op" data-op="subtract">Subtract (−)</button>
+        <button class="op" data-op="multiply">Multiply (×)</button>
+        <button class="op" data-op="divide">Divide (÷)</button>
+      </div>
+
+      <div id="result" class="result" aria-live="polite">Result will appear here</div>
+      <div class="help">Keyboard: Use Tab to focus fields and Enter to activate a button.</div>
+    </main>
+  </div>
+
+  <script>
+    // Functions equivalent to your Python code
+    function add(x, y) { return x + y; }
+    function subtract(x, y) { return x - y; }
+    function multiply(x, y) { return x * y; }
+    function divide(x, y) {
+      if (y === 0) return "Error! Division by zero.";
+      return x / y;
+    }
+
+    // DOM wiring
+    const aEl = document.getElementById('a');
+    const bEl = document.getElementById('b');
+    const resultEl = document.getElementById('result');
+
+    function parseInputs() {
+      const a = parseFloat(aEl.value);
+      const b = parseFloat(bEl.value);
+      if (Number.isNaN(a) || Number.isNaN(b)) {
+        return { valid: false };
+      }
+      return { valid: true, a, b };
+    }
+
+    function show(value) {
+      resultEl.textContent = String(value);
+    }
+
+    document.querySelectorAll('button.op').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const { valid, a, b } = parseInputs();
+        if (!valid) { show('Please enter two valid numbers.'); return; }
+        const op = btn.getAttribute('data-op');
+        let out;
+        if (op === 'add') out = add(a, b);
+        else if (op === 'subtract') out = subtract(a, b);
+        else if (op === 'multiply') out = multiply(a, b);
+        else if (op === 'divide') out = divide(a, b);
+        show(out);
+      });
+
+      // Allow Enter/Space to activate focused button (native does that for button elements)
+    });
+
+    // Bonus: press Enter in second input to do add by default
+    bEl.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') {
+        document.querySelector('button[data-op="add"]').click();
+      }
+    });
+  </script>
+</body>
+</html>
